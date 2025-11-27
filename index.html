@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tetris Game</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <h1>Tetris</h1>
+    <div id="game-container">
+        <canvas id="tetris" width="300" height="600"></canvas>
+    </div>
+    <script src="tetris.js"></script>
+</body>
+<script>
+    const canvas = document.getElementById('tetris');
+const ctx = canvas.getContext('2d');
+const rowCount = 20;
+const colCount = 10;
+const blockSize = 30;  // Size of each block in the grid
+const colors = ['#ff0', '#f00', '#0f0', '#00f', '#f0f', '#0ff', '#f80'];  // Colors for Tetrominoes
+
+// Initialize the game grid
+const grid = Array.from({ length: rowCount }, () => Array(colCount).fill(0));
+
+// The shapes of the Tetrominoes
+const tetrominoes = [
+    [[1, 1, 1, 1]],  // I
+    [[1, 1], [1, 1]],  // O
+    [[1, 1, 0], [0, 1, 1]],  // S
+    [[0, 1, 1], [1, 1, 0]],  // Z
+    [[1, 1, 1], [0, 1, 0]],  // T
+    [[1, 0, 0], [1, 1, 1]],  // L
+    [[0, 0, 1], [1, 1, 1]],  // J
+];
+
+let currentTetromino;
+let currentPosition;
+let gameInterval;
+
+function startGame() {
+    // Reset the grid
+    grid.forEach(row => row.fill(0));
+    
+    // Generate a new Tetromino
+    spawnTetromino();
+    
+    // Start the game loop
+    gameInterval = setInterval(update, 1000 / 2);  // 2 FPS for simplicity
+}
+
+// Spawn a new Tetromino at the top
+function spawnTetromino() {
+    const randomIndex = Math.floor(Math.random() * tetrominoes.length);
+    currentTetromino = tetrominoes[randomIndex];
+    currentPosition = { x: 3, y: 0 };  // Start at the top center of the grid
+}
+
+// Draw the game grid and the current Tetromino
+function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    
+    // Draw the grid
+    for (let y = 0; y < rowCount; y++) {
+    for (let x = 0; x < colCount; x++) {
+            if (grid[y][x] !== 0) {
+                ctx.fillStyle = colors[grid[y][x] - 1];
+                ctx.fillRect(x * blockSize, y * blockSize, blockSize, blockSize);
+            }
+        }
+    }
+    
+    // Draw the current Tetromino
+    for (let y = 0; y < currentTetromino.length; y++) {
+        for (let x = 0; x < currentTetromino[y].length; x++) {
+            if (currentTetromino[y][x]) {
+                ctx.fillStyle = colors[0];  // Color for the current Tetromino
+                ctx.fillRect((currentPosition.x + x) * blockSize, (currentPosition.y + y) * blockSize, blockSize, blockSize);
+            }
+        }
+    }
+}
+
+// Main game loop
+function update() {
+    moveTetrominoDown();
+    draw();
+}
+
+// Move the current Tetromino down
+function moveTetrominoDown() {
+    currentPosition.y++;
+    
+    // Check for collision with the bottom or filled blocks
+    if (checkCollision()) {
+        placeTetromino();
+        spawnTetromino();
+    }
+}
+
+// Check if the Tetromino collides with the grid
+function checkCollision() {
+    for (let y = 0; y < currentTetromino.length; y++) {
+        for (let x = 0; x < currentTetromino[y].length; x++) {
+            if (currentTetromino[y][x]) {
+                const newX = currentPosition.x + x;
+                const newY = currentPosition.y + y;
+                
+                if (newY >= rowCount || newX < 0 || newX >= colCount || grid[newY][newX] !== 0) {
+                    return true;
+                }
+            }
+        }
+    }
+    return false;
+}
+
+// Place the Tetromino in the grid
+function placeTetromino() {
+    for (let y = 0; y < currentTetromino.length; y++) {
+        for (let x = 0; x < currentTetromino[y].length; x++) {
+            if (currentTetromino[y][x]) {
+                grid[currentPosition.y + y][currentPosition.x + x] = 1;
+            }
+        }
+    }
+}
+
+// Start the game
+startGame();
+
+</script>
+</html>
